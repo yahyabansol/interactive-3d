@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { paletteColor } from './palette';
 
@@ -9,6 +9,7 @@ import { paletteColor } from './palette';
  * focal anchor of the scene and the hover/click target.
  */
 export function CentralObject({form}:{form:number}) {
+  const aspect=useThree(state=>state.size.width / Math.max(1,state.size.height));
   const meshRef = useRef<THREE.Mesh>(null);
 
   const material = useMemo(() => {
@@ -65,7 +66,7 @@ export function CentralObject({form}:{form:number}) {
   });
 
   return (
-    <mesh ref={meshRef} scale={1.15}>
+    <mesh ref={meshRef} scale={Math.min(1.15,aspect*1.83)}>
       {form===0 ? <torusKnotGeometry args={[0.76,0.225,260,32,2,3]} /> :
        form===1 ? <torusGeometry args={[0.91,0.29,48,150]} /> :
        <icosahedronGeometry args={[1, 4]} />}
