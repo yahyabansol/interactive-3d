@@ -12,7 +12,7 @@ import { useRipples } from '../hooks/useRipples';
 
 const RIPPLE_POOL_SIZE = 16;
 
-export function Scene() {
+export function Scene({form,moving,dense}:{form:number; moving:boolean; dense:boolean}) {
   const pointer = usePointerRaycast();
   const { ripples, spawn } = useRipples(RIPPLE_POOL_SIZE);
   const lastColorIndex = useRef(0);
@@ -34,7 +34,7 @@ export function Scene() {
       controls.autoRotate = false;
     };
     const onEnd = () => {
-      controls.autoRotate = true;
+      controls.autoRotate = moving;
     };
     controls.addEventListener('start', onStart);
     controls.addEventListener('end', onEnd);
@@ -42,7 +42,7 @@ export function Scene() {
       controls.removeEventListener('start', onStart);
       controls.removeEventListener('end', onEnd);
     };
-  }, []);
+  }, [moving]);
 
   // Click → spawn a ripple. Distinguish click from drag by movement delta.
   useEffect(() => {
@@ -54,7 +54,7 @@ export function Scene() {
       downAt = { x: ev.clientX, y: ev.clientY };
     };
     const onUp = (ev: PointerEvent) => {
-      if (!isDown) return;
+      if (!isDown || !moving) return;
       isDown = false;
       const dx = ev.clientX - downAt.x;
       const dy = ev.clientY - downAt.y;
@@ -75,7 +75,7 @@ export function Scene() {
       dom.removeEventListener('pointerup', onUp);
       dom.removeEventListener('pointercancel', onCancel);
     };
-  }, [gl, pointer, spawn]);
+  }, [gl, pointer, spawn, moving]);
 
   return (
     <>
@@ -89,8 +89,8 @@ export function Scene() {
       <pointLight position={[-4, -2, 3]} intensity={2.2} color="#7ad9ff" distance={12} decay={2} />
 
       {/* Focal anchor + particle shell + ripple pool. */}
-      <CentralObject />
-      <ParticleField count={2000} pointer={pointer} ripples={ripples} radius={5.5} />
+      <CentralObject form={form} />
+      <ParticleField key={String(dense)} count={dense?2000:600} pointer={pointer} ripples={ripples} radius={5.5} />
       <Ripples ripples={ripples} poolSize={RIPPLE_POOL_SIZE} />
 
       {/* Slow auto-orbit. autoRotate is toggled via start/end events above. */}
@@ -101,7 +101,7 @@ export function Scene() {
         enablePan={false}
         minDistance={3.5}
         maxDistance={11}
-        autoRotate
+        autoRotate={moving}
         autoRotateSpeed={0.35}
       />
 

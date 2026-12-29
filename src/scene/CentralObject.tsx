@@ -8,7 +8,7 @@ import { paletteColor } from './palette';
  * produces iridescent surface shading driven by viewing angle. Acts as the
  * focal anchor of the scene and the hover/click target.
  */
-export function CentralObject() {
+export function CentralObject({form}:{form:number}) {
   const meshRef = useRef<THREE.Mesh>(null);
 
   const material = useMemo(() => {
@@ -58,6 +58,7 @@ export function CentralObject() {
 
   useFrame((_, dt) => {
     if (!meshRef.current) return;
+    dt=Math.min(dt,0.05);
     meshRef.current.rotation.x += dt * 0.18;
     meshRef.current.rotation.y += dt * 0.22;
     material.uniforms.uTime.value += dt;
@@ -65,7 +66,9 @@ export function CentralObject() {
 
   return (
     <mesh ref={meshRef} scale={1.15}>
-      <icosahedronGeometry args={[1, 4]} />
+      {form===0 ? <torusKnotGeometry args={[0.76,0.225,260,32,2,3]} /> :
+       form===1 ? <torusGeometry args={[0.91,0.29,48,150]} /> :
+       <icosahedronGeometry args={[1, 4]} />}
       <primitive object={material} attach="material" />
     </mesh>
   );
